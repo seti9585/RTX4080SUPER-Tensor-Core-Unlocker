@@ -17,6 +17,12 @@ FP8   4096 x 4096        179.85         360.22 TFLOPS   2.00x
 
 These numbers are from the tested hardware, not a general performance guarantee. See [Benchmarks](#benchmarks) for the measurement method and all results.
 
+## November 28 update
+
+PCI configuration snapshots are now logged in one write/flush instead of sixteen, preserving the same text. DMA page arrays are released in reverse allocation order to reduce searches in the allocation list. Existing GPU transaction and recovery checks are retained.
+
+The updated EFI passed 167 host application/core scenarios and a 256-pattern snapshot-format comparison. On the tested PC, Windows boot and display recovery succeeded; read-only `ssdiag` reported `UNLOCKED`, SS0=`0x88888888`, SS1=`0x8`, READOUT=`0`, and Windows reported GPU Code 0. Host tests model hardware services; they do not establish hardware behavior on other systems. Boot-time savings have not been measured.
+
 ## What it does
 
 - **Unlock before Windows boots.** Checks the required hardware and firmware conditions, performs the unlock, and verifies the resulting state.
@@ -149,15 +155,15 @@ The following measurements compare normal Windows startup (October 30, 2026) wit
 - **Timing:** 8 warm-up calls, followed by 7 samples of 15 calls, using CUDA Events. Results are medians of time per call.
 - **Correctness checks:** All 12 cases passed finite-output checks and sampled reference comparisons (1 element for PyTorch, 16 for native CUDA).
 
-**Limits:** These results measure **dense matrix throughput**, not Stable Diffusion generation speed, full-model accuracy or full-matrix numerical equivalence. GPU clocks, temperature, power and competing workloads were not fixed. Repeated-boot performance varied, and the cause of that variation has not been established. Long-term stability and broad hardware compatibility remain untested; unlock registers were not independently read back from Windows.
+**Limits:** These results measure **dense matrix throughput**, not Stable Diffusion generation speed, full-model accuracy or full-matrix numerical equivalence. GPU clocks, temperature, power and competing workloads were not fixed. Repeated-boot performance varied, and the cause of that variation has not been established. Long-term stability and broad hardware compatibility remain untested. The measurements in this table did not include Windows register readback; a separate November 28 validation of the updated EFI confirmed live unlock values in Windows.
 
 ## Release files and building from source
 
 Both included EFI copies have the same content:
 
 ```text
-File size: 1,277,440 bytes
-SHA-256:   b6e0ecea47b8ca2d8b17c742d3960e60016a792d0b86fa86cefc13a72a1fcb35
+File size: 1,277,952 bytes
+SHA-256:   2f03d418bfab868a424c8d4aa8dfd37fb545b1a5e180efa21a3c2af0e2b1b43e
 ```
 
 See [`SHA256SUMS.txt`](SHA256SUMS.txt) for the repository file hashes.
@@ -188,6 +194,12 @@ FP8   4096 x 4096      179.85        360.22 TFLOPS   2.00倍
 ```
 
 測定条件と全12項目の数値は、後述の[性能測定](#性能測定)に掲載しています。
+
+## 11月28日の更新
+
+PCI設定のスナップショットは、同じ内容のログを維持したままWrite／Flushを16回から1回へまとめました。DMAページ配列は確保と逆順に解放し、管理リストの検索を減らします。既存のGPU処理・復帰検査は維持しています。
+
+改修版はホストのアプリ／コア167シナリオと、ログ書式256パターンの比較を通過しました。検証PCではWindows起動・表示復帰に成功し、読み取り専用の`ssdiag`で`UNLOCKED`、SS0=`0x88888888`、SS1=`0x8`、READOUT=`0`、WindowsでGPU Code 0を確認しています。ホストテストのハードウェア操作はモデルであり、別環境の実機動作を証明するものではありません。起動時間の短縮量は未測定です。
 
 ## 主な機能
 
@@ -321,15 +333,15 @@ X:\
 - **時間：** ウォームアップ8回、15回ずつ7区間をCUDA Eventで測定し、1回当たりの時間の中央値を採用。
 - **出力：** 全12条件で有限値・参照要素の検査に合格（PyTorchは1要素、CUDAプログラムは16要素）。
 
-**評価範囲：** これは**密行列積の演算性能**であり、Stable Diffusionの生成速度やモデル全体の精度を測った結果ではありません。行列全要素の一致確認も行っていません。クロック・温度・電力・他プロセス負荷は固定しておらず、起動ごとに測定値の変動がありましたが、その原因は未確定です。長時間安定性、別環境への互換性、Windows実行中の解除レジスタの直接読取りも未検証です。
+**評価範囲：** これは**密行列積の演算性能**であり、Stable Diffusionの生成速度やモデル全体の精度を測った結果ではありません。行列全要素の一致確認も行っていません。クロック・温度・電力・他プロセス負荷は固定しておらず、起動ごとに測定値の変動がありましたが、その原因は未確定です。長時間安定性と別環境への互換性は未検証です。この表の測定時にはWindows上の解除値を直接読んでいませんが、11月28日の改修版の別検証ではWindows内で有効な解除値を確認しました。
 
 ## 配布EFI・ソースコード
 
 配布する2つのEFIは内容が一致しています。
 
 ```text
-サイズ：1,277,440バイト
-SHA-256：b6e0ecea47b8ca2d8b17c742d3960e60016a792d0b86fa86cefc13a72a1fcb35
+サイズ：1,277,952バイト
+SHA-256：2f03d418bfab868a424c8d4aa8dfd37fb545b1a5e180efa21a3c2af0e2b1b43e
 ```
 
 その他のファイルのハッシュは[`SHA256SUMS.txt`](SHA256SUMS.txt)を参照してください。
@@ -361,6 +373,10 @@ The five runtime firmware files are prepared on the user's computer; the native 
 - [TOTORONG/AD103_win_unlocker](https://huggingface.co/TOTORONG/AD103_win_unlocker) — foundation of the unlock and recovery integration / 解除・復帰処理の基盤。
 - [Goldlionren/gpu-unlock-4080s](https://github.com/Goldlionren/gpu-unlock-4080s) — related RTX 4080 SUPER implementation / RTX 4080 SUPER向けの関連実装。
 - [TianoCore EDK II](https://github.com/tianocore/edk2) — UEFI headers and decompression/driver references / UEFIヘッダーや展開・ドライバ処理の参照。
+
+Special thanks to [physicsdolphin](https://github.com/physicsdolphin) for adopting this project's Native NVIDIA GOP recovery approach in [nv-uefi-unlocker](https://github.com/physicsdolphin/nv-uefi-unlocker), developing an independent implementation for a wider range of GPUs, and giving our contribution special recognition in the [English README](https://github.com/physicsdolphin/nv-uefi-unlocker/blob/main/README.en.md). I appreciate the collaboration through [issue #107](https://github.com/physicsdolphin/nv-uefi-unlocker/issues/107), including the implementation discussions, source review and hardware validation.
+
+本プロジェクトのNative NVIDIA GOP復帰方式を[nv-uefi-unlocker](https://github.com/physicsdolphin/nv-uefi-unlocker)へ採用し、幅広いGPUに向けて独立実装を進め、[英語README](https://github.com/physicsdolphin/nv-uefi-unlocker/blob/main/README.en.md)でも本プロジェクトの貢献を特別に紹介してくださった[physicsdolphin氏](https://github.com/physicsdolphin)に感謝します。[Issue #107](https://github.com/physicsdolphin/nv-uefi-unlocker/issues/107)での実装議論、ソースレビュー、実機検証を通じた協力の機会にも感謝しています。
 
 The projects above have their own supported configurations and test results; these should not be confused with this release's measurements. / 各プロジェクトの対応環境や測定結果は、本プロジェクトの実機測定とは別です。
 

@@ -47,6 +47,26 @@ VOID GuLog(const char *Format,...) {
   GuLogText(text);
 }
 BOOLEAN GuLogReady(VOID){return Report && !LogFault;}
+static size_t FormatRow(char *Buffer,size_t Capacity,const char *Format,...) {
+  va_list args;
+  va_start(args,Format);
+  size_t length=GuFormatV(Buffer,Capacity,Format,args);
+  va_end(args);
+  return length;
+}
+VOID ConfigLog(const UINT32 *Config) {
+  /* All 64 words are already in memory. Flush the complete snapshot once. */
+  char text[1024];
+  size_t used=0;
+  for(UINTN i=0;i<64;i+=4) {
+    size_t capacity=sizeof(text)-used;
+    size_t length=FormatRow(text+used,capacity,"config[%02x]=%08x %08x %08x %08x\n",
+      (unsigned)(i*4),Config[i],Config[i+1],Config[i+2],Config[i+3]);
+    if(length>=capacity){LogError();GuConsole("Config log format or length error.\n");return;}
+    used+=length;
+  }
+  GuLogText(text);
+}
 static BOOLEAN UsbPath(EFI_HANDLE Handle) {
   EFI_DEVICE_PATH_PROTOCOL *path=NULL;
   if(EFI_ERROR(Table->BootServices->HandleProtocol(Handle,&PathGuid,(VOID **)&path)) || !path)return FALSE;

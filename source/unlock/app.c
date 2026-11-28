@@ -32,10 +32,6 @@ static EFI_STATUS Step(EFI_STATUS Status) {
   GuLog("CHECK stage=%s status=%#llx\n",Stage,(unsigned long long)Status);
   return !GuLogReady() && !EFI_ERROR(Status)?EFI_DEVICE_ERROR:Status;
 }
-static VOID ConfigLog(const UINT32 *Config) {
-  for(UINTN i=0;i<64;i+=4)GuLog("config[%02x]=%08x %08x %08x %08x\n",
-    (unsigned)(i*4),Config[i],Config[i+1],Config[i+2],Config[i+3]);
-}
 static BOOLEAN DisplayCheck(VOID) {
   EFI_HANDLE *handles=NULL;UINTN count=0,physical=0,matched=0;
   EFI_STATUS status=Gu.bs->LocateHandleBuffer(ByProtocol,&GopGuid,NULL,&count,&handles);

@@ -612,7 +612,8 @@ static void free_coherent(struct unlock_transaction_work *work)
 {
 	u32 i;
 
-	for (i = 0; i < work->pages_allocated; i++)
+	/* The UEFI DMA registry is a LIFO list. Free newest pages first. */
+	for (i = work->pages_allocated; i-- > 0;)
 		dma_free_coherent(&work->pdev->dev, GU_RADIX_PAGE,
 				  work->pages[i].cpu, work->pages[i].dma);
 	kvfree(work->pages);

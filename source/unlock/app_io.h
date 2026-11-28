@@ -10,3 +10,4 @@ VOID GuReleaseAssets(VOID);
 BOOLEAN GuLogReady(VOID);
 extern BOOLEAN GuScreenDetached;
 VOID GuConsole(const char *Text);
+VOID ConfigLog(const UINT32 *Config);
