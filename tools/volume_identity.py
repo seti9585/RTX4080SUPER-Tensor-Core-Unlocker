@@ -48,7 +48,7 @@ def inspect_target(target):
     actual['efi_path'] = str(efi)
     return actual
 
-EFI_SHA256 = "b6e0ecea47b8ca2d8b17c742d3960e60016a792d0b86fa86cefc13a72a1fcb35"
+EFI_SHA256 = "2f03d418bfab868a424c8d4aa8dfd37fb545b1a5e180efa21a3c2af0e2b1b43e"
 
 def validate_target(target, confirmed_guid, expected_efi_hash=EFI_SHA256):
     import uuid

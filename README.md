@@ -17,7 +17,7 @@ FP8   4096 x 4096        179.85         360.22 TFLOPS   2.00x
 
 These numbers are from the tested hardware, not a general performance guarantee. See [Benchmarks](#benchmarks) for the measurement method and all results.
 
-## November 28 update
+## November 28 update (previous system)
 
 PCI configuration snapshots are now logged in one write/flush instead of sixteen, preserving the same text. DMA page arrays are released in reverse allocation order to reduce searches in the allocation list. Existing GPU transaction and recovery checks are retained.
 
@@ -33,18 +33,19 @@ The updated EFI passed 167 host application/core scenarios and a 256-pattern sna
 
 ## Tested configuration
 
-| Item | Verified environment |
-| --- | --- |
-| GPU | ZOTAC GeForce RTX 4080 SUPER 16 GB (AD103) |
-| PCI device / subsystem | `10de:2702` / `19da:4702` |
-| System BIOS | Version 3607 on the tested PC; this number alone does not identify a compatible motherboard |
-| Operating system | Windows 10 Pro 22H2, 64-bit |
-| NVIDIA driver | 616.92 |
-| Display | Single RTX 4080 SUPER; no integrated or secondary GPU |
-| Boot device | Writable FAT32 USB SSD, x64 UEFI |
-| Secure Boot | **Disabled** (the EFI refuses to proceed when enabled) |
+I maintain this project for my own PC. On December 26, 2026, I tested a local TUF v2 build on the following system.
 
-**Compatibility is deliberately narrow.** The program checks specific GPU, Option ROM and firmware/driver profiles. Another RTX 4080 SUPER board, VBIOS, motherboard, GPU model or operating system has **not** been validated. Matching the product name alone is not sufficient.
+| Item | Current system |
+| --- | --- |
+| Motherboard / BIOS | ASUS TUF GAMING B550-PLUS / 3621 |
+| GPU | ZOTAC GeForce RTX 4080 SUPER 16 GB (AD103), single GPU |
+| PCI device / subsystem | `10de:2702` / `19da:4702` |
+| Operating system | Windows 10 Enterprise LTSC, build 19044, 64-bit |
+| NVIDIA driver | 617.42 |
+
+RUN34 passed the display recovery checks and Windows started. Two measurements during that boot averaged 169.31 TFLOPS for FP16 and 170.33 TFLOPS for BF16 at 4096 × 4096 (PyTorch 2.9.0, CUDA 12.8, TF32 off).
+
+**Earlier results.** The October and November benchmarks and the November 28 validation refer to my previous ASUS ROG STRIX B550-F GAMING system (BIOS 3607, Windows 10 Pro 22H2, driver 616.92). The EFI published at commit `111760a` stopped during initial checks on the TUF system.
 
 ## Installation
 
@@ -195,7 +196,7 @@ FP8   4096 x 4096      179.85        360.22 TFLOPS   2.00倍
 
 測定条件と全12項目の数値は、後述の[性能測定](#性能測定)に掲載しています。
 
-## 11月28日の更新
+## 11月28日の更新（旧構成）
 
 PCI設定のスナップショットは、同じ内容のログを維持したままWrite／Flushを16回から1回へまとめました。DMAページ配列は確保と逆順に解放し、管理リストの検索を減らします。既存のGPU処理・復帰検査は維持しています。
 
@@ -211,18 +212,19 @@ PCI設定のスナップショットは、同じ内容のログを維持した�
 
 ## 対応確認済み環境
 
-| 項目 | 実機検証した構成 |
-| --- | --- |
-| GPU | ZOTAC GeForce RTX 4080 SUPER 16GB（AD103） |
-| PCI device / subsystem | `10de:2702` / `19da:4702` |
-| システムBIOS | 検証機のバージョン3607（番号だけで対応マザーボードを特定できるわけではありません） |
-| OS | Windows 10 Pro 22H2、64-bit |
-| NVIDIAドライバ | 616.92 |
-| 画面表示 | RTX 4080 SUPERのみ。内蔵GPU・追加GPUなし |
-| 起動媒体 | 書き込み可能なFAT32のUSB SSD、x64 UEFI |
-| Secure Boot | **無効**（有効状態ではEFIが実行を拒否します） |
+このプロジェクトは自分の PC で使うために開発し、現在は以下の1台を保守対象としています。2026年12月26日に手元の TUF v2 で検証しました。
 
-**動作条件は限定的です。** GPU名だけでなく、Option ROMやファームウェア・ドライバの固有条件も照合します。同じRTX 4080 SUPERでも、別メーカー・別VBIOS・異なる環境での動作は確認していません。
+| 項目 | 現在の構成 |
+| --- | --- |
+| マザーボード / BIOS | ASUS TUF GAMING B550-PLUS / 3621 |
+| GPU | ZOTAC GeForce RTX 4080 SUPER 16GB（AD103）1枚 |
+| PCI device / subsystem | `10de:2702` / `19da:4702` |
+| OS | Windows 10 Enterprise LTSC、ビルド19044、64ビット |
+| NVIDIAドライバ | 617.42 |
+
+RUN34 で画面復帰検査を通過し、Windows が起動しました。同じ起動中に4096 × 4096の行列積を2回測定した平均は、FP16 が169.31 TFLOPS、BF16 が170.33 TFLOPS でした（PyTorch 2.9.0、CUDA 12.8、TF32 無効）。
+
+**過去の検証記録**　10月と11月の性能測定および11月28日の検証は、旧構成の ASUS ROG STRIX B550-F GAMING（BIOS 3607、Windows 10 Pro 22H2、ドライバー616.92）で実施しました。コミット `111760a` の公開 EFI は TUF 搭載機の初期検査で停止しました。
 
 ## 導入方法
 
